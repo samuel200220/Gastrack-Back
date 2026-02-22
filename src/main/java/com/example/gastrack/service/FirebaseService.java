@@ -12,7 +12,11 @@ import java.util.concurrent.ExecutionException;
 @Service
 public class FirebaseService {
 
-    private final Firestore db = FirestoreClient.getFirestore();
+    private final Firestore db;
+
+    public FirebaseService(Firestore db) {
+        this.db = db;
+    }
 
     public String createDocument(String collection, String docId, Object data)
             throws ExecutionException, InterruptedException {

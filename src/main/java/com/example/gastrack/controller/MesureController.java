@@ -16,13 +16,16 @@ import java.util.stream.Collectors;
 @RequestMapping("/api/mesures")
 public class MesureController {
 
-    private final Firestore db = FirestoreClient.getFirestore();
+    private final Firestore db;
+
+    public MesureController(Firestore db) {
+        this.db = db; // injecté par Spring
+    }
 
     @GetMapping("/bouteille/{bouteilleId}")
     public ResponseEntity<List<Mesure>> getHistorique(@PathVariable String bouteilleId) {
         try {
-            // Get subcollection 'mesures' from bottle document
-            List<QueryDocumentSnapshot> docs = db.collection("bouteilles")
+            var docs = db.collection("bouteilles")
                     .document(bouteilleId)
                     .collection("mesures")
                     .orderBy("dateMesure")
@@ -30,12 +33,12 @@ public class MesureController {
                     .get()
                     .getDocuments();
 
-            List<Mesure> mesures = docs.stream()
+            var mesures = docs.stream()
                     .map(d -> d.toObject(Mesure.class))
                     .collect(Collectors.toList());
-            
+
             return ResponseEntity.ok(mesures);
-        } catch (ExecutionException | InterruptedException e) {
+        } catch (Exception e) {
             return ResponseEntity.status(500).build();
         }
     }
